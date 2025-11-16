@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Book Appointment With {{ doctor.full_name }}</h3>
+<p>Specialization: {{ doctor.specialization }}</p>
+<form method="post" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <label class="form-label">Day</label>
+        <select name="day" class="form-select" required>
+            {% for a in availabilities %}
+                <option value="{{ a.day }}">{{ a.day }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Time (HH:MM)</label>
+        <input type="time" name="time" class="form-control" required>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Book</button>
+    </div>
+</form>
+<h5>Upcoming Availability (Next 7 Days)</h5>
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Day</th>
+        <th>Start</th>
+        <th>End</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for a in availabilities %}
+        <tr>
+            <td>{{ a.day }}</td>
+            <td>{{ a.start_time.strftime('%H:%M') }}</td>
+            <td>{{ a.end_time.strftime('%H:%M') }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3">No availability configured.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+

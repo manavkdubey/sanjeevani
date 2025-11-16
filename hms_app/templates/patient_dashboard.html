@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2 class="mb-1">Patient Dashboard</h2>
+        <p class="text-muted mb-0">Browse departments, manage your profile, and keep track of appointments.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('main.patient_doctors') }}" class="btn btn-primary">Find Doctors &amp; Book</a>
+    </div>
+</div>
+<div class="row mb-4">
+    <div class="col-lg-7 mb-3 mb-lg-0">
+        <div class="section-card">
+            <h4 class="section-title mb-3">Departments</h4>
+            <ul class="list-group list-group-flush">
+                {% for d in departments %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span>{{ d.name }}</span>
+                        <span class="text-muted small">{{ d.description }}</span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item px-0">No departments defined.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="profile-card mb-3">
+            <div class="d-flex align-items-center">
+                <div class="profile-avatar me-3">
+                    {{ current_user.patient.full_name[0] if current_user.patient }}
+                </div>
+                <div>
+                    <div class="fw-semibold">{{ current_user.patient.full_name }}</div>
+                    <div class="text-muted small">{{ current_user.email }}</div>
+                </div>
+            </div>
+            <div class="mt-3 small text-muted">
+                Phone: {{ current_user.patient.phone or 'Not provided' }}<br>
+                Address: {{ current_user.patient.address or 'Not provided' }}
+            </div>
+            <div class="mt-3">
+                <a href="{{ url_for('main.patient_profile') }}" class="btn btn-sm btn-outline-primary">Edit Profile</a>
+            </div>
+        </div>
+        <div class="section-card d-flex align-items-center">
+            <img src="{{ url_for('static', filename='img/team.png') }}" alt="Care team" class="me-3" style="width:64px;height:64px;">
+            <div class="small text-muted">
+                View your complete visit history and prescriptions after every consultation.
+            </div>
+        </div>
+    </div>
+</div>
+<div class="section-card mb-4">
+    <h4 class="section-title mb-3">Upcoming Appointments</h4>
+    <table class="table mb-0">
+        <thead>
+        <tr>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Doctor</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for a in upcoming %}
+            <tr>
+                <td>{{ a.date }}</td>
+                <td>{{ a.time.strftime('%H:%M') }}</td>
+                <td>{{ a.doctor.full_name }}</td>
+                <td><span class="badge-status" data-status="{{ a.status }}">{{ a.status }}</span></td>
+                <td>
+                    {% if a.status == 'Booked' %}
+                        <a href="{{ url_for('main.patient_cancel_appointment', appointment_id=a.id) }}" class="btn btn-sm btn-outline-danger">Cancel</a>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5" class="text-muted">No upcoming appointments.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="section-card">
+    <h4 class="section-title mb-3">Past Appointments and Treatments</h4>
+    <table class="table mb-0">
+        <thead>
+        <tr>
+            <th>Date</th>
+            <th>Doctor</th>
+            <th>Diagnosis</th>
+            <th>Prescription</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for a in past %}
+            <tr>
+                <td>{{ a.date }}</td>
+                <td>{{ a.doctor.full_name }}</td>
+                <td>{{ a.treatment.diagnosis if a.treatment }}</td>
+                <td>{{ a.treatment.prescription if a.treatment }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-muted">No past visits yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2 class="mb-1">Doctor Dashboard</h2>
+        <p class="text-muted mb-0">Today’s schedule and your patient list for the coming week.</p>
+    </div>
+    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+        <a href="{{ url_for('main.doctor_availability') }}" class="btn btn-outline-primary">Manage Availability</a>
+    </div>
+</div>
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="section-card mb-4 mb-lg-0">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="section-title mb-0">Upcoming Appointments (7 days)</h4>
+            </div>
+            <table class="table mb-0">
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Patient</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for a in upcoming %}
+                    <tr>
+                        <td>{{ a.date }}</td>
+                        <td>{{ a.time.strftime('%H:%M') }}</td>
+                        <td>{{ a.patient.full_name }}</td>
+                        <td>
+                            <span class="badge-status" data-status="{{ a.status }}">{{ a.status }}</span>
+                        </td>
+                        <td>
+                            <form method="post" action="{{ url_for('main.doctor_update_appointment_status', appointment_id=a.id) }}" class="d-inline">
+                                <input type="hidden" name="status" value="Completed">
+                                <button class="btn btn-sm btn-success">Complete</button>
+                            </form>
+                            <form method="post" action="{{ url_for('main.doctor_update_appointment_status', appointment_id=a.id) }}" class="d-inline">
+                                <input type="hidden" name="status" value="Cancelled">
+                                <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                            <a href="{{ url_for('main.doctor_treatment', appointment_id=a.id) }}" class="btn btn-sm btn-primary">Treatment</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-muted">No upcoming appointments.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="profile-card mb-3">
+            <div class="d-flex align-items-center">
+                <div class="profile-avatar me-3">
+                    {{ current_user.doctor.full_name[0] if current_user.doctor }}
+                </div>
+                <div>
+                    <div class="fw-semibold">{{ current_user.doctor.full_name }}</div>
+                    <div class="text-muted small">{{ current_user.doctor.specialization }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="section-card">
+            <h6 class="section-title mb-3">Patients</h6>
+            <ul class="list-group list-group-flush">
+                {% for p in patients %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span>{{ p.full_name }}</span>
+                        <span class="text-muted small">{{ p.phone }}</span>
+                    </li>
+                {% else %}
+                    <li class="list-group-item px-0">No patients yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

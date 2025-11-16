@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Doctor Availability (Next 7 Days)</h3>
+<form method="post" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <label class="form-label">Day</label>
+        <input type="date" name="day" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Start Time</label>
+        <input type="time" name="start_time" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">End Time</label>
+        <input type="time" name="end_time" class="form-control" required>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Add</button>
+    </div>
+    <p class="text-muted mt-2">You can add multiple slots; patients will choose a date and time from these.</p>
+</form>
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Day</th>
+        <th>Start</th>
+        <th>End</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for s in slots %}
+        <tr>
+            <td>{{ s.day }}</td>
+            <td>{{ s.start_time.strftime('%H:%M') }}</td>
+            <td>{{ s.end_time.strftime('%H:%M') }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3">No availability configured.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+
